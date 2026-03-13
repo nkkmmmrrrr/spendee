@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="spendee">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f0f11'/%3E%3Ctext x='16' y='112' font-family='Helvetica Neue,Helvetica,Arial,sans-serif' font-size='64' font-weight='500' fill='%23b8ff57'%3Espend%3C/text%3E%3Ctext x='134' y='112' font-family='Helvetica Neue,Helvetica,Arial,sans-serif' font-size='64' font-weight='500' fill='%23484852'%3Eee%3C/text%3E%3C/svg%3E">
+<script>
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+</script>
+<title>spendee</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0f11;--s1:#17171a;--s2:#1f1f23;--s3:#27272c;
+  --bd:#2c2c32;--bd2:#3a3a42;
+  --t1:#ededf0;--t2:#888896;--t3:#484852;
+  --ac:#b8ff57;--ac2:rgba(184,255,87,0.12);
+  --red:#ff5a5a;--grn:#b8ff57;--blu:#5ab4ff;--pur:#c084fc;
+  --mono:'Helvetica Neue',Helvetica,Arial,sans-serif;
+  --sans:'Noto Sans JP',sans-serif;
+  --cd:54px;--ct:28px;--ca:74px;--cb:76px;--cx:28px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  background:var(--bg);color:var(--t1);font-family:var(--sans);font-weight:300;
+  max-width:430px;margin:0 auto;overflow:hidden;height:100dvh;display:flex;flex-direction:column;
+}
+.hdr{
+  flex-shrink:0;background:var(--s1);border-bottom:1px solid var(--bd);
+  padding:calc(12px + env(safe-area-inset-top,0px)) 14px 10px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo{font-family:var(--mono);font-size:18px;font-weight:500;color:var(--ac);letter-spacing:-0.04em;}
+.logo em{color:var(--t3);font-style:normal;}
+.pnav{display:flex;align-items:center;gap:8px;}
+.pstr{font-family:var(--mono);font-size:13px;color:var(--t2);min-width:110px;text-align:center;}
+.nbtn{background:var(--s2);border:1px solid var(--bd);color:var(--t2);width:32px;height:32px;border-radius:8px;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;}
+.nbtn:active{background:var(--s3);}
+.sumbar{flex-shrink:0;background:var(--s1);border-bottom:1px solid var(--bd);padding:8px 14px;display:flex;align-items:center;gap:8px;}
+.sum-label{font-size:8px;letter-spacing:0.1em;text-transform:uppercase;color:var(--t3);font-family:var(--mono);}
+.sum-val{font-family:var(--mono);font-size:18px;font-weight:500;letter-spacing:-0.04em;color:var(--red);}
+.sum-val.zero{color:var(--t3);}
+.addbtn{margin-left:auto;background:var(--ac2);border:1px solid rgba(184,255,87,0.25);color:var(--ac);font-family:var(--mono);font-size:13px;padding:7px 16px;border-radius:8px;cursor:pointer;}
+.addbtn:active{background:rgba(184,255,87,0.2);}
+.tabs{flex-shrink:0;display:flex;background:var(--s1);border-bottom:1px solid var(--bd);}
+.tb{flex:1;padding:8px 0;font-family:var(--mono);font-size:11px;letter-spacing:0.04em;text-transform:uppercase;color:var(--t3);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;user-select:none;}
+.tb.on{color:var(--ac);border-bottom-color:var(--ac);}
+.pages{flex:1;overflow:hidden;position:relative;}
+.pg{display:none;height:100%;flex-direction:column;}
+.pg.on{display:flex;}
+.sheet-wrap{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.col-hdr{display:flex;align-items:center;height:26px;background:var(--s2);border-bottom:1px solid var(--bd2);position:sticky;top:0;z-index:10;}
+.ch{font-family:var(--mono);font-size:10px;color:var(--t3);padding:0 4px;white-space:nowrap;overflow:hidden;flex-shrink:0;}
+.ch.r{text-align:right;}
+.ch-date{width:var(--cd);}
+.ch-type{width:var(--ct);}
+.ch-label{flex:1;}
+.ch-amt{width:var(--ca);text-align:right;padding-right:5px;}
+.ch-bal{width:var(--cb);text-align:right;padding-right:5px;}
+.ch-del{width:var(--cx);}
+.row{display:flex;align-items:center;border-bottom:1px solid rgba(44,44,50,0.5);position:relative;}
+.row.day-first{border-top:1px solid rgba(44,44,50,0.85);}
+.row.is-today{background:rgba(184,255,87,0.03);}
+.row.is-today .cell-date{border-left:2px solid rgba(184,255,87,0.45);}
+.row.is-past{opacity:0.44;}
+.row.is-empty{height:28px;}
+.row.is-event{height:38px;}
+.cell{flex-shrink:0;height:100%;border-right:1px solid var(--bd);display:flex;align-items:center;overflow:hidden;}
+.cell:last-child{border-right:none;}
+.cell-date{width:var(--cd);}
+.cell-type{width:var(--ct);justify-content:center;}
+.cell-label{flex:1;}
+.cell-amt{width:var(--ca);}
+.cell-bal{width:var(--cb);}
+.cell-del{width:var(--cx);justify-content:center;}
+.date-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;font-family:var(--mono);font-size:11px;color:var(--t2);line-height:1.1;}
+.date-inner .dw{font-size:9px;margin-top:1px;}
+.dw.sun{color:var(--red);}.dw.sat{color:var(--blu);}
+.cell input{width:100%;height:100%;background:transparent;border:none;color:var(--t1);font-family:var(--mono);font-size:12px;padding:0 4px;outline:none;-webkit-appearance:none;}
+.cell input:focus{background:rgba(184,255,87,0.05);}
+.cell input::placeholder{color:var(--t3);}
+.cell input.ri{text-align:right;padding-right:5px;}
+.cell input.lbl{color:var(--t2);font-size:11px;}
+.cell input.red{color:var(--red);}
+.cell input.grn{color:var(--grn);}
+.bal-disp{width:100%;padding:0 5px;font-family:var(--mono);font-size:12px;text-align:right;pointer-events:none;}
+.bal-disp.actual{color:var(--blu);}
+.bal-disp.forecast{color:var(--pur);}
+.bal-disp.negative{color:var(--red);}
+.bal-disp.empty{color:var(--t3);}
+.type-badge{font-size:12px;user-select:none;width:100%;text-align:center;cursor:pointer;}
+.type-badge.ro{cursor:default;}
+.delbtn{background:none;border:none;color:var(--t3);font-size:11px;cursor:pointer;width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
+.delbtn:active{color:var(--red);}
+.toolbar{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bd);background:var(--s1);}
+.leg{display:flex;align-items:center;gap:3px;font-family:var(--mono);font-size:9px;color:var(--t3);}
+.leg-dot{width:5px;height:5px;border-radius:50%;}
+.rec-pg{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px calc(20px + env(safe-area-inset-bottom,0px));}
+.sec-ttl{font-family:var(--mono);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--t3);margin:12px 2px 6px;}
+.rec-item{background:var(--s1);border:1px solid var(--bd);border-radius:10px;margin-bottom:6px;overflow:hidden;}
+.rec-row{display:flex;align-items:center;height:44px;}
+.rec-day{font-family:var(--mono);font-size:12px;color:var(--t2);width:38px;flex-shrink:0;border-right:1px solid var(--bd);height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.1;}
+.rec-day small{font-size:8px;color:var(--t3);}
+.rec-type{width:30px;flex-shrink:0;border-right:1px solid var(--bd);height:100%;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;user-select:none;}
+.rec-label{flex:1;height:100%;border-right:1px solid var(--bd);}
+.rec-label input{width:100%;height:100%;background:transparent;border:none;font-family:var(--sans);font-size:13px;font-weight:300;color:var(--t2);padding:0 8px;outline:none;}
+.rec-amt{width:80px;flex-shrink:0;border-right:1px solid var(--bd);height:100%;}
+.rec-amt input{width:100%;height:100%;background:transparent;border:none;font-family:var(--mono);font-size:12px;text-align:right;color:var(--t1);padding:0 6px;outline:none;}
+.rec-dir{width:34px;flex-shrink:0;border-right:1px solid var(--bd);height:100%;display:flex;align-items:center;justify-content:center;}
+.rec-dir select{background:transparent;border:none;color:var(--t2);font-size:10px;font-family:var(--mono);outline:none;cursor:pointer;-webkit-appearance:none;}
+.rec-del{width:30px;flex-shrink:0;height:100%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t3);font-size:11px;}
+.rec-del:active{color:var(--red);}
+.rec-sub{padding:4px 8px 5px;background:var(--s2);border-top:1px solid var(--bd);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.rec-sub span{font-family:var(--mono);font-size:8px;color:var(--t3);}
+.rec-sub select{background:transparent;border:none;color:var(--t2);font-size:10px;font-family:var(--mono);outline:none;-webkit-appearance:none;}
+.rec-sub input[type=text]{background:var(--s3);border:1px solid var(--bd);border-radius:4px;color:var(--t2);font-size:9px;font-family:var(--mono);width:50px;padding:2px 4px;outline:none;}
+.rec-add-btn{width:100%;background:var(--s1);border:1px dashed var(--bd2);border-radius:10px;color:var(--t3);font-family:var(--mono);font-size:12px;padding:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;}
+.rec-add-btn:active{border-color:var(--ac);color:var(--ac);}
+.io-btn{flex:1;background:var(--s1);border:1px solid var(--bd);border-radius:8px;color:var(--t2);font-family:var(--mono);font-size:11px;padding:10px 6px;cursor:pointer;text-align:center;}
+.io-btn:active{border-color:var(--ac);color:var(--ac);}
+.io-btn.danger{color:var(--red);border-color:rgba(255,90,90,0.3);}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+.modal.on{display:flex;}
+.mcard{background:var(--s2);border:1px solid var(--bd);border-radius:14px;width:calc(100% - 40px);max-width:340px;padding:20px;max-height:90vh;overflow-y:auto;}
+.mtitle{font-family:var(--mono);font-size:11px;color:var(--t2);margin-bottom:14px;letter-spacing:0.06em;text-transform:uppercase;}
+.mrow{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.mrow label{font-size:10px;color:var(--t3);width:40px;flex-shrink:0;font-family:var(--mono);}
+.mrow input,.mrow select{flex:1;background:var(--s3);border:1px solid var(--bd);border-radius:6px;color:var(--t1);font-family:var(--mono);font-size:16px;padding:7px 10px;outline:none;-webkit-appearance:none;}
+.mrow input:focus,.mrow select:focus{border-color:var(--ac);}
+.mbtns{display:flex;gap:8px;margin-top:16px;}
+.mbtn{flex:1;padding:14px;border-radius:10px;font-size:15px;font-family:var(--mono);border:none;cursor:pointer;}
+.mbtn.cancel{background:var(--s3);color:var(--t2);}
+.mbtn.ok{background:var(--ac2);border:1px solid rgba(184,255,87,0.3);color:var(--ac);font-weight:500;}
+.mbtn.ok:active{background:rgba(184,255,87,0.2);}
+*{scrollbar-width:thin;scrollbar-color:var(--bd) transparent;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">spend<em>ee</em></div>
+  <div class="pnav">
+    <button class="nbtn" id="prev">‹</button>
+    <div class="pstr" id="pstr">—</div>
+    <button class="nbtn" id="next">›</button>
+  </div>
+</div>
+<div class="sumbar">
+  <div style="display:flex;align-items:center;gap:8px;cursor:pointer;" id="sumTap">
+    <div class="sum-label">期間支出 ›</div>
+    <div class="sum-val zero" id="sOut">¥0</div>
+  </div>
+  <button class="addbtn" id="addBtn">＋ 追加</button>
+</div>
+<div class="tabs">
+  <button class="tb on" data-tab="sheet">📋 明細</button>
+  <button class="tb" data-tab="recurring">🔁 定期</button>
+</div>
+
+<div class="pages">
+  <div class="pg on" id="pg-sheet">
+    <div class="sheet-wrap">
+      <div class="col-hdr">
+        <div class="ch ch-date">日付</div>
+        <div class="ch ch-type"></div>
+        <div class="ch ch-label">内容</div>
+        <div class="ch ch-amt r">金額</div>
+        <div class="ch ch-bal r">残高</div>
+        <div class="ch ch-del"></div>
+      </div>
+      <div id="rowList"></div>
+    </div>
+    <div class="toolbar">
+      <div class="leg"><div class="leg-dot" style="background:var(--blu)"></div>actual</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--pur)"></div>forecast</div>
+      <div class="leg" style="font-size:9px;color:var(--t3)">💳=残高±なし</div>
+    </div>
+  </div>
+
+  <div class="pg" id="pg-recurring">
+    <div class="rec-pg">
+      <div class="sec-ttl">定期イベント</div>
+      <div id="recList"></div>
+      <button class="rec-add-btn" id="recAddBtn">＋ 定期イベントを追加</button>
+      <div class="sec-ttl" style="margin-top:20px">データ</div>
+      <div style="display:flex;gap:8px;">
+        <button class="io-btn" id="exportBtn">📤 エクスポート</button>
+        <button class="io-btn" id="importBtn">📥 インポート</button>
+        <button class="io-btn danger" id="resetBtn">🗑 リセット</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none">
+      <div style="font-family:var(--mono);font-size:9px;color:var(--t3);margin-top:8px;line-height:1.8;">
+        💳 カード → 残高に影響しない・期間支出に含む<br>
+        💴 現金/口座 → その日即残高に反映<br>
+        カード引落 → 翌月10日に残高マイナス（期間支出に含まない）<br>
+        締め：15日 / 払い：翌月10日 / 給与：土日祝は前金曜
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BREAKDOWN MODAL -->
+<div class="modal" id="bdModal">
+  <div class="mcard" style="max-width:360px;">
+    <div class="mtitle">期間支出の内訳</div>
+    <div id="bdList" style="margin-bottom:12px;max-height:60vh;overflow-y:auto;"></div>
+    <div style="border-top:1px solid var(--bd);padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-family:var(--mono);font-size:11px;color:var(--t3)">合計</span>
+      <span style="font-family:var(--mono);font-size:16px;font-weight:500;color:var(--red)" id="bdTotal"></span>
+    </div>
+    <div class="mbtns"><button class="mbtn cancel" id="bdClose">閉じる</button></div>
+  </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal" id="addModal">
+  <div class="mcard">
+    <div class="mtitle">明細を追加</div>
+    <div class="mrow"><label>日付</label><input type="date" id="aDate"></div>
+    <div class="mrow"><label>内容</label><input type="text" id="aLabel" placeholder="例：ランチ" autocomplete="off"></div>
+    <div class="mrow"><label>金額</label><input type="number" id="aAmt" placeholder="0" inputmode="numeric"></div>
+    <div class="mrow"><label>支払</label><select id="aType"><option value="card">💳 カード</option><option value="direct">💴 現金/口座</option></select></div>
+    <div class="mrow"><label>出入</label><select id="aDir"><option value="out">out（支出）</option><option value="in">in（入金）</option></select></div>
+    <div class="mbtns">
+      <button class="mbtn cancel" id="aCancel">キャンセル</button>
+      <button class="mbtn ok" id="aOk">追加する</button>
+    </div>
+  </div>
+</div>
+
+<!-- REC MODAL -->
+<div class="modal" id="recModal">
+  <div class="mcard">
+    <div class="mtitle">定期イベントを追加</div>
+    <div class="mrow"><label>毎月</label><input type="number" id="mDay" min="1" max="31" placeholder="25" style="width:60px;flex:none" inputmode="numeric"><span style="font-size:11px;color:var(--t3);font-family:var(--mono)">日</span></div>
+    <div class="mrow"><label>内容</label><input type="text" id="mLabel" placeholder="例：給与" autocomplete="off"></div>
+    <div class="mrow"><label>金額</label><input type="number" id="mAmt" placeholder="0" inputmode="numeric"></div>
+    <div class="mrow"><label>支払</label><select id="mType"><option value="card">💳 カード</option><option value="direct">💴 現金/口座</option></select></div>
+    <div class="mrow"><label>出入</label><select id="mDir"><option value="out">out（支出）</option><option value="in">in（入金）</option></select></div>
+    <div class="mrow"><label>ずらし</label><select id="mShift"><option value="none">なし</option><option value="prev_fri">前の金曜（給与など）</option><option value="next_biz">翌平日（引落など）</option></select></div>
+    <div class="mrow"><label>頻度</label><select id="mFreq"><option value="monthly">毎月</option><option value="bimonthly">隔月</option><option value="months">特定月のみ</option></select></div>
+    <div class="mrow" id="mMonthsRow" style="display:none"><label>対象月</label><input type="text" id="mMonths" placeholder="例：2,8"></div>
+    <div class="mrow"><label>開始</label><input type="text" id="mStartMonth" placeholder="例：2026-03"></div>
+    <div class="mrow"><label>終了</label><input type="text" id="mEndMonth" placeholder="空欄で無期限"></div>
+    <div class="mbtns">
+      <button class="mbtn cancel" id="mCancel">キャンセル</button>
+      <button class="mbtn ok" id="mOk">追加する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SKEY='spendee_v20';
+const WD=['日','月','火','水','木','金','土'];
+
+// 祝日 2024-2028
+const HOLIDAYS=new Set([
+  '2024-01-01','2024-01-08','2024-02-11','2024-02-12','2024-03-20',
+  '2024-04-29','2024-05-03','2024-05-04','2024-05-05','2024-05-06',
+  '2024-07-15','2024-08-11','2024-08-12','2024-09-16','2024-09-22','2024-09-23',
+  '2024-10-14','2024-11-03','2024-11-04','2024-11-23',
+  '2025-01-01','2025-01-13','2025-02-11','2025-03-20',
+  '2025-04-29','2025-05-03','2025-05-04','2025-05-05','2025-05-06',
+  '2025-07-21','2025-08-11','2025-09-15','2025-09-22','2025-09-23',
+  '2025-10-13','2025-11-03','2025-11-23','2025-11-24',
+  '2026-01-01','2026-01-12','2026-02-11','2026-03-20',
+  '2026-04-29','2026-05-03','2026-05-04','2026-05-05','2026-05-06',
+  '2026-07-20','2026-08-11','2026-09-21','2026-09-22','2026-09-23',
+  '2026-10-12','2026-11-03','2026-11-23',
+  '2027-01-01','2027-01-11','2027-02-11','2027-03-21',
+  '2027-04-29','2027-05-03','2027-05-04','2027-05-05',
+  '2027-07-19','2027-08-11','2027-09-20','2027-09-23',
+  '2027-10-11','2027-11-03','2027-11-23',
+  '2028-01-01','2028-01-10','2028-02-11','2028-03-20',
+  '2028-04-29','2028-05-03','2028-05-04','2028-05-05',
+  '2028-07-17','2028-08-11','2028-09-18','2028-09-20',
+  '2028-10-09','2028-11-03','2028-11-23',
+]);
+
+const _d=s=>new Date(s+'T00:00:00');
+const toISO=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const iso=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const isNonBiz=s=>{const w=_d(s).getDay();return w===0||w===6||HOLIDAYS.has(s);};
+
+function shiftDate(s,mode){
+  if(!mode||mode==='none') return s;
+  if(mode==='prev_fri'){
+    let d=_d(s);
+    while(isNonBiz(toISO(d))) d=new Date(+d-86400000);
+    return toISO(d);
+  }
+  if(mode==='next_biz'){
+    let d=_d(s);
+    while(isNonBiz(toISO(d))) d=new Date(+d+86400000);
+    return toISO(d);
+  }
+  return s;
+}
+
+const today=()=>{const d=new Date();return iso(d.getFullYear(),d.getMonth(),d.getDate());};
+const wday=s=>_d(s).getDay();
+const pAmt=s=>{const n=parseInt((s||'').toString().replace(/[^\d]/g,''));return isNaN(n)?null:n;};
+const fAmt=n=>n!=null?n.toLocaleString():'';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+// STATE
+let S={recurring:[],offset:0,manual:{},initBal:0};
+try{const s=localStorage.getItem(SKEY);if(s)S={...S,...JSON.parse(s)};}catch(e){}
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}};
+
+// PERIOD
+// key = 開始月 YYYY-MM（16日から）
+// period(0) = 今の期間
+function period(off){
+  const now=new Date();
+  let y=now.getFullYear(),m=now.getMonth();
+  if(now.getDate()<16){m--;if(m<0){m=11;y--;}}
+  m+=off;
+  while(m>11){m-=12;y++;}
+  while(m<0){m+=12;y--;}
+  return{key:`${y}-${String(m+1).padStart(2,'0')}`,y,m};
+}
+
+// 期間内の全日付（開始月16日〜翌月15日）
+function periodDates(key){
+  const[ky,km0]=key.split('-').map(Number);
+  const sM=km0-1;
+  const eY=sM===11?ky+1:ky, eM=sM===11?0:sM+1;
+  const dates=[];
+  const lastDay=new Date(ky,sM+1,0).getDate();
+  for(let d=16;d<=lastDay;d++) dates.push(iso(ky,sM,d));
+  for(let d=1;d<=15;d++)       dates.push(iso(eY,eM,d));
+  return dates;
+}
+
+// イベントがこの[年,月0indexed]に有効か判定
+function evActive(ev,ty,tm){
+  if(ev.startMonth){
+    const[sy,sm0]=ev.startMonth.split('-').map(Number);
+    if(ty<sy||(ty===sy&&tm+1<sm0)) return false;
+  }
+  if(ev.endMonth){
+    const[ey,em0]=ev.endMonth.split('-').map(Number);
+    if(ty>ey||(ty===ey&&tm+1>em0)) return false;
+  }
+  const freq=ev.freq||'monthly';
+  if(freq==='bimonthly'){
+    if(ev.startMonth){
+      const[sy,sm0]=ev.startMonth.split('-').map(Number);
+      const diff=(ty-sy)*12+(tm-(sm0-1));
+      if(diff%2!==0) return false;
+    }
+  } else if(freq==='months'){
+    const tgt=(ev.months||'').split(',').map(s=>parseInt(s.trim())).filter(n=>!isNaN(n));
+    if(!tgt.includes(tm+1)) return false;
+  }
+  return true;
+}
+
+// 指定期間のカード支出合計（定期+手動）
+function calcCardTotal(key){
+  const[ky,km0]=key.split('-').map(Number);
+  const sM=km0-1;
+  const eY=sM===11?ky+1:ky, eM=sM===11?0:sM+1;
+  const dateSet=new Set(periodDates(key));
+  let total=0;
+  for(const ev of S.recurring){
+    if(ev.payType!=='card'||ev.dir!=='out') continue;
+    for(const[ty,tm]of[[ky,sM],[eY,eM]]){
+      if(!evActive(ev,ty,tm)) continue;
+      const lastD=new Date(ty,tm+1,0).getDate();
+      const day=Math.min(ev.day,lastD);
+      const dt=shiftDate(iso(ty,tm,day),ev.shift||'none');
+      if(dateSet.has(dt)){total+=ev.amount;break;}
+    }
+  }
+  total+=(S.manual[key]||[]).filter(r=>r.payType==='card'&&r.dir==='out').reduce((s,r)=>s+(r.amount||0),0);
+  return total;
+}
+
+// 定期行を生成
+function genRecurring(key){
+  const[ky,km0]=key.split('-').map(Number);
+  const sM=km0-1;
+  const eY=sM===11?ky+1:ky, eM=sM===11?0:sM+1;
+  const dateSet=new Set(periodDates(key));
+  const rows=[];
+
+  // 定期（カード含む全て）
+  for(const ev of S.recurring){
+    for(const[ty,tm]of[[ky,sM],[eY,eM]]){
+      if(!evActive(ev,ty,tm)) continue;
+      const lastD=new Date(ty,tm+1,0).getDate();
+      const day=Math.min(ev.day,lastD);
+      const dt=shiftDate(iso(ty,tm,day),ev.shift||'none');
+      if(dateSet.has(dt)){
+        rows.push({date:dt,payType:ev.payType,label:ev.label,amount:ev.amount,dir:ev.dir,isRecurring:true,isCardDebit:false});
+        break;
+      }
+    }
+  }
+
+  // カード引落：前期間のカード合計 → この期間の翌月10日（eM/10）
+  // 例：key=2026-02（2/16〜3/15） → 前期間=2025-12（12/16〜1/15）のカード合計 → 2026/3/10に引落
+  let pm=sM-1,py=ky;
+  if(pm<0){pm=11;py--;}
+  const prevKey=`${py}-${String(pm+1).padStart(2,'0')}`;
+  const prevCardTotal=calcCardTotal(prevKey);
+
+  if(prevCardTotal>0){
+    const raw=iso(eY,eM,10);
+    const dt=shiftDate(raw,'next_biz');
+    if(dateSet.has(dt)){
+      rows.push({date:dt,payType:'direct',label:'カード引落',amount:prevCardTotal,dir:'out',isRecurring:true,isCardDebit:true});
+    }
+  }
+
+  rows.sort((a,b)=>a.date.localeCompare(b.date));
+  return rows;
+}
+
+function getAllRows(key){
+  const rec=genRecurring(key);
+  const man=(S.manual[key]||[]);
+  return[...rec,...man].sort((a,b)=>a.date.localeCompare(b.date)||(a.isRecurring?-1:1));
+}
+
+// 残高計算
+// 残高に影響：💴direct（カード引落含む）
+// 影響なし：💳card
+function calcDailyBal(key){
+  const allDates=periodDates(key);
+  const allRows=getAllRows(key);
+  const startBal=getCarryBal(key);
+  const dailyBal={};
+  let bal=startBal;
+  for(const dt of allDates){
+    for(const r of allRows.filter(r=>r.date===dt)){
+      if(r.payType==='direct'){
+        bal=r.dir==='in'?bal+(r.amount||0):bal-(r.amount||0);
+      }
+    }
+    dailyBal[dt]=bal;
+  }
+  return dailyBal;
+}
+
+// 前期間の最終残高を引き継ぐ
+// 指定期間の開始残高（前期間の最終残高を再帰的に引き継ぐ）
+const BAL_CACHE={};
+function getCarryBal(key){
+  if(BAL_CACHE[key]!==undefined) return BAL_CACHE[key];
+
+  const[ky,km0]=key.split('-').map(Number);
+  let pm=km0-2,py=ky;
+  if(pm<0){pm+=12;py--;}
+  if(pm<0){pm+=12;py--;}
+  const prevKey=`${py}-${String(pm+1).padStart(2,'0')}`;
+
+  // 初期キー（initBalを使う最古の期間）より前なら初期残高を返す
+  // initBalKeyが未設定なら現在より十分古い期間として扱う
+  const initKey=S.initBalKey||'2000-01';
+  if(key<=initKey){
+    BAL_CACHE[key]=S.initBal||0;
+    return BAL_CACHE[key];
+  }
+
+  // 前期間の最終残高を計算
+  const startBal=getCarryBal(prevKey);
+  const prevDates=periodDates(prevKey);
+  const prevRows=getAllRows(prevKey);
+  let bal=startBal;
+  for(const dt of prevDates){
+    for(const r of prevRows.filter(r=>r.date===dt)){
+      if(r.payType==='direct') bal=r.dir==='in'?bal+(r.amount||0):bal-(r.amount||0);
+    }
+  }
+  BAL_CACHE[key]=bal;
+  return bal;
+}
+
+// RENDER SHEET
+function renderSheet(){
+  // 残高キャッシュクリア
+  Object.keys(BAL_CACHE).forEach(k=>delete BAL_CACHE[k]);
+  const p=period(S.offset),key=p.key;
+  const[ky,km0]=key.split('-').map(Number);
+  const sM=km0-1;
+  const eY=sM===11?ky+1:ky, eM=sM===11?0:sM+1;
+  const allDates=periodDates(key);
+  const allRows=getAllRows(key);
+  const dailyBal=calcDailyBal(key);
+  const t=today();
+  const list=document.getElementById('rowList');
+  list.innerHTML='';
+
+  for(const dt of allDates){
+    const dayRows=allRows.filter(r=>r.date===dt);
+    const isToday=dt===t,isPast=dt<t,isFore=dt>t;
+    const d=wday(dt);
+    const wdCls=d===0?'dw sun':d===6?'dw sat':'dw';
+    const dm=dt.slice(5).replace('-','/');
+    const bal=dailyBal[dt];
+    const balCls=bal==null?'empty':bal<0?'negative':isFore?'forecast':'actual';
+    const balStr=bal!=null?fAmt(bal):'—';
+
+    const makeDateCell=()=>`<div class="cell cell-date"><div class="date-inner"><span>${dm}</span><span class="${wdCls}">${WD[d]}</span></div></div>`;
+    const makeBalCell=()=>`<div class="cell cell-bal"><div class="bal-disp ${balCls}">${balStr}</div></div>`;
+
+    if(dayRows.length===0){
+      const row=document.createElement('div');
+      row.className='row is-empty day-first'+(isToday?' is-today':isPast?' is-past':'');
+      row.innerHTML=`${makeDateCell()}<div class="cell cell-type"></div><div class="cell cell-label"></div><div class="cell cell-amt"></div>${makeBalCell()}<div class="cell cell-del"></div>`;
+      list.appendChild(row);
+    } else {
+      dayRows.forEach((r,gi)=>{
+        const isFirst=gi===0,isLast=gi===dayRows.length-1;
+        const isCard=r.payType==='card',isIn=r.dir==='in';
+        const amtCls='ri '+(isIn?'grn':'red');
+        const row=document.createElement('div');
+        row.className='row is-event'+(isFirst?' day-first':'')+(isToday?' is-today':isPast?' is-past':'');
+        row.innerHTML=`
+          ${isFirst?makeDateCell():'<div class="cell cell-date"></div>'}
+          <div class="cell cell-type"><span class="type-badge${r.isRecurring?' ro':''}">${isCard?'💳':'💴'}</span></div>
+          <div class="cell cell-label"><input class="lbl" type="text" value="${esc(r.label||'')}" placeholder="内容" ${r.isRecurring?'readonly':''} autocomplete="off"></div>
+          <div class="cell cell-amt"><input class="${amtCls}" type="text" inputmode="numeric" value="${r.amount?fAmt(r.amount):''}" placeholder="—" ${r.isRecurring?'readonly':''}></div>
+          ${isLast?makeBalCell():'<div class="cell cell-bal"></div>'}
+          <div class="cell cell-del">${!r.isRecurring?'<button class="delbtn">✕</button>':''}</div>`;
+
+        if(!r.isRecurring){
+          row.querySelector('.type-badge').addEventListener('click',()=>{r.payType=r.payType==='card'?'direct':'card';save();renderSheet();});
+          row.querySelector('.delbtn').addEventListener('click',()=>{S.manual[key]=(S.manual[key]||[]).filter(x=>x!==r);save();renderSheet();});
+          const li=row.querySelector('.cell-label input');
+          li.addEventListener('change',()=>{r.label=li.value;save();});
+          const ai=row.querySelector('.cell-amt input');
+          ai.addEventListener('change',()=>{r.amount=parseInt(ai.value.replace(/[^\d]/g,''))||0;save();renderSheet();});
+          ai.addEventListener('blur',()=>{const n=pAmt(ai.value);if(n!=null)ai.value=fAmt(n);});
+          ai.addEventListener('focus',()=>{ai.value=ai.value.replace(/[^\d]/g,'');});
+        }
+        list.appendChild(row);
+      });
+    }
+  }
+
+  const total=allRows.reduce((s,r)=>r.dir==='out'&&!r.isCardDebit?s+(r.amount||0):s,0);
+  const sv=document.getElementById('sOut');
+  sv.textContent='¥'+total.toLocaleString();
+  sv.className='sum-val'+(total===0?' zero':'');
+}
+
+// RENDER RECURRING
+function renderRecurring(){
+  const list=document.getElementById('recList');
+  list.innerHTML='';
+  if(!S.recurring.length){
+    list.innerHTML='<div style="font-family:var(--mono);font-size:10px;color:var(--t3);padding:8px 2px">まだ登録がありません</div>';
+    return;
+  }
+  S.recurring.forEach((ev,i)=>{
+    const item=document.createElement('div');item.className='rec-item';
+    item.innerHTML=`
+      <div class="rec-row">
+        <div class="rec-day">${ev.day}<small>日</small></div>
+        <div class="rec-type" data-ri="${i}">${ev.payType==='card'?'💳':'💴'}</div>
+        <div class="rec-label"><input type="text" value="${esc(ev.label||'')}" placeholder="内容" data-ri="${i}" data-rf="label"></div>
+        <div class="rec-amt"><input type="text" inputmode="numeric" value="${ev.amount?fAmt(ev.amount):''}" placeholder="0" data-ri="${i}" data-rf="amount"></div>
+        <div class="rec-dir"><select data-ri="${i}" data-rf="dir">
+          <option value="out"${ev.dir==='out'?' selected':''}>out</option>
+          <option value="in"${ev.dir==='in'?' selected':''}>in</option>
+        </select></div>
+        <div class="rec-del" data-rdel="${i}">✕</div>
+      </div>
+      <div class="rec-sub">
+        <span>ずらし</span>
+        <select data-ri="${i}" data-rf="shift">
+          <option value="none"${(ev.shift||'none')==='none'?' selected':''}>なし</option>
+          <option value="prev_fri"${ev.shift==='prev_fri'?' selected':''}>前金曜</option>
+          <option value="next_biz"${ev.shift==='next_biz'?' selected':''}>翌平日</option>
+        </select>
+        <span>頻度</span>
+        <select data-ri="${i}" data-rf="freq">
+          <option value="monthly"${(ev.freq||'monthly')==='monthly'?' selected':''}>毎月</option>
+          <option value="bimonthly"${ev.freq==='bimonthly'?' selected':''}>隔月</option>
+          <option value="months"${ev.freq==='months'?' selected':''}>特定月</option>
+        </select>
+        ${ev.freq==='months'?`<input type="text" value="${esc(ev.months||'')}" placeholder="2,8" data-ri="${i}" data-rf="months">`:'' }
+        <span>開始</span><span style="color:var(--t2);font-size:9px">${ev.startMonth||'—'}</span>
+        <span style="margin-left:4px">終了</span><input type="text" value="${esc(ev.endMonth||'')}" placeholder="無期限" data-ri="${i}" data-rf="endMonth" style="background:var(--s3);border:1px solid var(--bd);border-radius:4px;color:var(--t2);font-size:9px;font-family:var(--mono);width:64px;padding:2px 4px;outline:none;">
+      </div>`;
+    list.appendChild(item);
+  });
+
+  list.querySelectorAll('.rec-type').forEach(el=>{
+    el.addEventListener('click',()=>{const i=parseInt(el.dataset.ri);S.recurring[i].payType=S.recurring[i].payType==='card'?'direct':'card';save();renderSheet();renderRecurring();});
+  });
+  list.querySelectorAll('[data-rf]').forEach(el=>{
+    el.addEventListener('change',()=>{
+      const i=parseInt(el.dataset.ri),f=el.dataset.rf;
+      if(f==='amount') S.recurring[i][f]=parseInt(el.value.replace(/[^\d]/g,''))||0;
+      else if(f==='endMonth') S.recurring[i][f]=el.value.trim()||null;
+      else S.recurring[i][f]=el.value;
+      save();renderSheet();
+    });
+    if(el.dataset.rf==='amount'){
+      el.addEventListener('blur',()=>{const n=pAmt(el.value);if(n!=null)el.value=fAmt(n);});
+      el.addEventListener('focus',()=>{el.value=el.value.replace(/[^\d]/g,'');});
+    }
+  });
+  list.querySelectorAll('[data-rdel]').forEach(el=>{
+    el.addEventListener('click',()=>{S.recurring.splice(parseInt(el.dataset.rdel),1);save();renderSheet();renderRecurring();});
+  });
+}
+
+// PERIOD NAV
+function renderPeriod(){
+  const p=period(S.offset);
+  const[ky,km0]=p.key.split('-').map(Number);
+  const sM=km0-1;
+  const eY=sM===11?ky+1:ky, eM=sM===11?0:sM+1;
+  const sYear=ky, eYear=eY;
+  const periodStr=sYear===eYear
+    ? `${sYear}  ${km0}/16–${eM+1}/15`
+    : `${sYear}  ${km0}/16–${eYear}  ${eM+1}/15`;
+  document.getElementById('pstr').textContent=periodStr;
+}
+document.getElementById('prev').addEventListener('click',()=>{S.offset--;save();renderAll();});
+document.getElementById('next').addEventListener('click',()=>{S.offset++;save();renderAll();});
+
+// TABS
+document.querySelectorAll('.tb').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+    document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+    btn.classList.add('on');
+    document.getElementById('pg-'+btn.dataset.tab).classList.add('on');
+  });
+});
+
+// BREAKDOWN MODAL
+const bdModal=document.getElementById('bdModal');
+document.getElementById('sumTap').addEventListener('click',()=>{
+  const key=period(S.offset).key;
+  const allRows=getAllRows(key);
+  const items=allRows.filter(r=>r.dir==='out'&&!r.isCardDebit);
+  const bdList=document.getElementById('bdList');
+  bdList.innerHTML='';
+  if(!items.length){
+    bdList.innerHTML='<div style="font-family:var(--mono);font-size:11px;color:var(--t3);padding:8px 0">支出なし</div>';
+  } else {
+    items.forEach(r=>{
+      const row=document.createElement('div');
+      row.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bd);gap:8px;';
+      row.innerHTML=`
+        <span style="font-size:13px">${r.payType==='card'?'💳':'💴'}</span>
+        <span style="flex:1;font-family:var(--sans);font-size:12px;color:var(--t2)">${esc(r.label||'—')}</span>
+        <span style="font-family:var(--mono);font-size:12px;color:var(--t1)">¥${(r.amount||0).toLocaleString()}</span>`;
+      bdList.appendChild(row);
+    });
+  }
+  const total=items.reduce((s,r)=>s+(r.amount||0),0);
+  document.getElementById('bdTotal').textContent='¥'+total.toLocaleString();
+  bdModal.classList.add('on');
+});
+document.getElementById('bdClose').addEventListener('click',()=>bdModal.classList.remove('on'));
+bdModal.addEventListener('click',e=>{if(e.target===bdModal)bdModal.classList.remove('on');});
+
+
+const addModal=document.getElementById('addModal');
+document.getElementById('addBtn').addEventListener('click',()=>{
+  document.getElementById('aDate').value=today();
+  document.getElementById('aLabel').value='';
+  document.getElementById('aAmt').value='';
+  document.getElementById('aType').value='card';
+  document.getElementById('aDir').value='out';
+  addModal.classList.add('on');
+  setTimeout(()=>document.getElementById('aLabel').focus(),100);
+});
+document.getElementById('aCancel').addEventListener('click',()=>addModal.classList.remove('on'));
+addModal.addEventListener('click',e=>{if(e.target===addModal)addModal.classList.remove('on');});
+document.getElementById('aOk').addEventListener('click',()=>{
+  const date=document.getElementById('aDate').value;
+  const label=document.getElementById('aLabel').value.trim();
+  const amount=parseInt(document.getElementById('aAmt').value)||0;
+  const payType=document.getElementById('aType').value;
+  const dir=document.getElementById('aDir').value;
+  if(!date){alert('日付を入力してください');return;}
+  if(!label){alert('内容を入力してください');return;}
+  const key=period(S.offset).key;
+  if(!new Set(periodDates(key)).has(date)){alert('この期間外の日付です');return;}
+  S.manual[key]=S.manual[key]||[];
+  S.manual[key].push({date,payType,label,amount,dir});
+  S.manual[key].sort((a,b)=>a.date.localeCompare(b.date));
+  save();renderSheet();
+  addModal.classList.remove('on');
+});
+
+// ADD RECURRING
+const recModal=document.getElementById('recModal');
+document.getElementById('recAddBtn').addEventListener('click',()=>{
+  ['mDay','mLabel','mAmt','mMonths','mEndMonth'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('mType').value='direct';
+  document.getElementById('mDir').value='out';
+  document.getElementById('mShift').value='none';
+  document.getElementById('mFreq').value='monthly';
+  document.getElementById('mMonthsRow').style.display='none';
+  document.getElementById('mStartMonth').value=period(S.offset).key;
+  recModal.classList.add('on');
+});
+document.getElementById('mFreq').addEventListener('change',()=>{
+  document.getElementById('mMonthsRow').style.display=document.getElementById('mFreq').value==='months'?'flex':'none';
+});
+document.getElementById('mCancel').addEventListener('click',()=>recModal.classList.remove('on'));
+recModal.addEventListener('click',e=>{if(e.target===recModal)recModal.classList.remove('on');});
+document.getElementById('mOk').addEventListener('click',()=>{
+  const day=parseInt(document.getElementById('mDay').value);
+  const label=document.getElementById('mLabel').value.trim();
+  const amount=parseInt(document.getElementById('mAmt').value)||0;
+  const payType=document.getElementById('mType').value;
+  const dir=document.getElementById('mDir').value;
+  const shift=document.getElementById('mShift').value;
+  const freq=document.getElementById('mFreq').value;
+  const months=document.getElementById('mMonths').value.trim();
+  const startMonth=document.getElementById('mStartMonth').value.trim()||period(S.offset).key;
+  const endMonth=document.getElementById('mEndMonth').value.trim()||null;
+  if(!day||day<1||day>31){alert('日を入力してください');return;}
+  if(!label){alert('内容を入力してください');return;}
+  S.recurring.push({day,label,amount,payType,dir,shift,freq,months,startMonth,endMonth});
+  S.recurring.sort((a,b)=>a.day-b.day);
+  save();renderSheet();renderRecurring();
+  recModal.classList.remove('on');
+});
+
+// EXPORT / IMPORT / RESET
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const d=new Date();
+  a.href=url;a.download=`spendee_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+  a.click();URL.revokeObjectURL(url);
+});
+document.getElementById('importBtn').addEventListener('click',()=>{document.getElementById('importFile').value='';document.getElementById('importFile').click();});
+document.getElementById('importFile').addEventListener('change',e=>{
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{const data=JSON.parse(ev.target.result);if(typeof data!=='object'||!data)throw new Error();S={...S,...data};save();renderAll();alert('インポート完了！');}
+    catch{alert('ファイルが正しくありません');}
+  };
+  reader.readAsText(file);
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(confirm('全データをリセットします。よろしいですか？')){S={recurring:[],offset:0,manual:{},initBal:0};save();renderAll();}
+});
+
+function renderAll(){renderPeriod();renderSheet();renderRecurring();}
+renderAll();
+</script>
+</body>
+</html>
